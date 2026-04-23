@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MYM Revenue Pro</title>
+<meta name="theme-color" content="#0a0710">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MYM Pro">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Suivi de revenus MYM — Calcul automatique en € et FCFA">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<style>
+/* ══════════════════════════════════════════════════════════
+   DESIGN SYSTEM — LUXURY DARK
+══════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  /* Backgrounds — deep obsidian */
+  --bg:   #07060d;
+  --bg2:  #0d0b17;
+  --bg3:  #120f1e;
+  --bg4:  #181528;
+  --bg5:  #201c35;
+  --bg6:  #2a2545;
+
+  /* Borders */
+  --b0: rgba(255,255,255,.03);
+  --b1: rgba(255,255,255,.07);
+  --b2: rgba(255,255,255,.12);
+  --b3: rgba(255,255,255,.22);
+
+  /* Text */
+  --t0: #f0eefa;
+  --t1: #a097c4;
+  --t2: #5a5278;
+  --t3: #352f52;
+
+  /* Gold palette — warm champagne */
+  --g0: #f5e6b8;
+  --g1: #d4a853;
+  --g2: #b8882a;
+  --g3: #7a5518;
+  --gg: rgba(212,168,83,.10);
+  --gs: rgba(212,168,83,.04);
+
+  /* Semantic */
+  --green:  #00d98b;
+  --green2: rgba(0,217,139,.08);
+  --red:    #ff4560;
+  --red2:   rgba(255,69,96,.08);
+  --blue:   #4d8fff;
+  --blue2:  rgba(77,143,255,.08);
+  --amber:  #f5b942;
+  --amber2: rgba(245,185,66,.08);
+
+  /* Radius */
+  --r:  14px;
+  --rs: 9px;
+  --rx: 20px;
+
+  /* Shadows */
+  --shadow-card: 0 2px 24px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.04) inset;
+  --shadow-gold: 0 0 40px rgba(212,168,83,.15), 0 4px 24px rgba(0,0,0,.5);
+
+  /* Safe areas */
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sat: env(safe-area-inset-top, 0px);
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--t0);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Grain overlay ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .018;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px;
+}
+
+/* ── Ambient glow ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% -10%, rgba(212,168,83,.07) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 30% at 100% 100%, rgba(77,143,255,.04) 0%, transparent 60%),
+    radial-gradient(ellipse 25% 20% at 0% 80%, rgba(0,217,139,.03) 0%, transparent 60%);
+}
+
+/* ── Grid lines ── */
+.grid-lines {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(212,168,83,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,168,83,.018) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* ══════════════════════════════════════════════════════════
+   SHELL
+══════════════════════════════════════════════════════════ */
+.shell {
+  display: flex;
+  height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ══════════════════════════════════════════════════════════
+   SIDEBAR — ultra-refined
+══════════════════════════════════════════════════════════ */
+.sidebar {
+  width: 70px;
+  flex-shrink: 0;
+  background: rgba(13,11,23,.98);
+  border-right: 1px solid var(--b1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 20px;
+  position: relative;
+  z-index: 10;
+}
+.sidebar::after {
+  content: '';
+  position: absolute;
+  right: -1px; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(212,168,83,.3) 30%, rgba(212,168,83,.1) 70%, transparent);
+  pointer-events: none;
+}
+
+.sb-logo {
+  width: 70px; height: 66px;
+  display: flex; align-items: center; justify-content: center;
+  border-bottom: 1px solid var(--b1);
+  flex-shrink: 0;
+}
+.logo-mark {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, var(--g1), var(--g0));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 700;
+  color: #07060d;
+  box-shadow: 0 0 0 1px rgba(212,168,83,.3), 0 4px 20px rgba(212,168,83,.3);
+  letter-spacing: -.02em;
+}
+
+.sb-nav {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 0;
+}
+.sbi {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--t3);
+  transition: all .2s cubic-bezier(.22,1,.36,1);
+  position: relative;
+}
+.sbi:hover { color: var(--t1); background: rgba(255,255,255,.04); }
+.sbi.on {
+  color: var(--g1);
+  background: var(--gg);
+  box-shadow: 0 0 0 1px rgba(212,168,83,.15) inset;
+}
+.sbi.on::before {
+  content: '';
+  position: absolute;
+  left: -1px; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 20px;
+  background: linear-gradient(180deg, var(--g1), var(--g0));
+  border-radius: 0 3px 3px 0;
+}
+.sbi svg { width: 18px; height: 18px; }
+.tip {
+  position: absolute;
+  left: calc(100% + 12px); top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg4);
+  border: 1px solid var(--b2);
+  color: var(--t0);
+  font-size: 11px; font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity .15s;
+  z-index: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,.5);
+}
+.sbi:hover .tip { opacity: 1; }
+.sb-div {
+  width: 28px; height: 1px;
+  background: var(--b1);
+  margin: 4px 0;
+}
+.sb-bot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--b0);
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ava {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--g1), var(--g0));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 700;
+  color: #07060d;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(212,168,83,.3), 0 4px 16px rgba(212,168,83,.2);
+  transition: all .2s;
+}
+.ava:hover { box-shadow: 0 0 0 2px rgba(212,168,83,.5), 0 6px 20px rgba(212,168,83,.3); }
+
+/* ══════════════════════════════════════════════════════════
+   HEADER — glass morphism
+══════════════════════════════════════════════════════════ */
+.header {
+  height: 60px;
+  flex-shrink: 0;
+  background: rgba(13,11,23,.85);
+  border-bottom: 1px solid var(--b1);
+  display: flex; align-items: center;
+  padding: 0 24px;
+  gap: 20px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding-top: var(--sat);
+  position: relative;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,168,83,.2), transparent);
+}
+
+.hdr-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 600;
+  letter-spacing: .08em;
+  background: linear-gradient(135deg, var(--g1), var(--g0));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+}
+.hdr-slash { color: var(--t3); font-size: 14px; margin: 0 2px; }
+.hdr-pg { font-size: 13px; font-weight: 500; color: var(--t1); white-space: nowrap; }
+.hdr-mid {
+  margin: 0 auto;
+  display: flex; align-items: center;
+  gap: 24px;
+}
+.hkpi { display: flex; align-items: baseline; gap: 8px; }
+.hkpi-l {
+  font-size: 9px; font-weight: 600;
+  color: var(--t2);
+  text-transform: uppercase; letter-spacing: .15em;
+  white-space: nowrap;
+}
+.hkpi-v {
+  font-size: 18px; font-weight: 600;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: -.03em;
+}
+.hdr-sep { width: 1px; height: 28px; background: var(--b2); }
+.hdr-r { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.hdr-date { font-size: 11px; color: var(--t2); font-family: 'DM Mono', monospace; white-space: nowrap; }
+.live { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--green); white-space: nowrap; }
+.ldot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+/* Install button */
+.install-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 16px;
+  border-radius: 100px;
+  background: linear-gradient(135deg, rgba(212,168,83,.12), rgba(245,230,184,.06));
+  border: 1px solid rgba(212,168,83,.3);
+  color: var(--g1);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all .2s;
+  white-space: nowrap;
+  letter-spacing: .02em;
+}
+.install-btn:hover {
+  background: linear-gradient(135deg, rgba(212,168,83,.2), rgba(245,230,184,.1));
+  border-color: rgba(212,168,83,.5);
+  box-shadow: 0 0 20px rgba(212,168,83,.15);
+}
+.install-btn.installed { color: var(--green); border-color: rgba(0,217,139,.3); background: rgba(0,217,139,.06); }
+@keyframes installPulse { 0%,100%{box-shadow:none;} 50%{box-shadow:0 0 24px rgba(212,168,83,.4);} }
+
+/* ══════════════════════════════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════════════════════════════ */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.content {
+  flex: 1;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 28px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg5) transparent;
+}
+.content::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-thumb { background: var(--bg5); border-radius: 4px; }
+
+.page { display: none; }
+.page.on {
+  display: block;
+  animation: pageIn .32s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   PAGE HEADER
+══════════════════════════════════════════════════════════ */
+.phdr {
+  margin-bottom: 28px;
+  padding-left: 18px;
+  position: relative;
+}
+.phdr::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 4px; bottom: 4px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--g1), transparent);
+  border-radius: 2px;
+}
+.pey {
+  font-size: 9px; font-weight: 600;
+  letter-spacing: .3em;
+  color: var(--g1);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  font-family: 'DM Mono', monospace;
+}
+.ptit {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px; font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--t0);
+  line-height: 1;
+}
+.psub {
+  font-size: 13px; color: var(--t2);
+  margin-top: 6px; font-weight: 400;
+}
+
+/* ══════════════════════════════════════════════════════════
+   KPI CARDS
+══════════════════════════════════════════════════════════ */
+.kgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.kcard {
+  background: var(--bg2);
+  border: 1px solid var(--b1);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s, transform .2s;
+  box-shadow: var(--shadow-card);
+  cursor: default;
+}
+.kcard:hover { border-color: var(--b2); transform: translateY(-1px); }
+.kcard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, rgba(255,255,255,.02) 0%, transparent 60%);
+  pointer-events: none;
+}
+.kcard::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  border-radius: var(--r) var(--r) 0 0;
+}
+.kc-green::after { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+.kc-blue::after  { background: linear-gradient(90deg, transparent, var(--blue), transparent); }
+.kc-amber::after { background: linear-gradient(90deg, transparent, var(--amber), transparent); }
+.kc-red::after   { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+
+.kl {
+  font-size: 9px; font-weight: 600;
+  color: var(--t2);
+  text-transform: uppercase; letter-spacing: .15em;
+  margin-bottom: 10px;
+  font-family: 'DM Mono', monospace;
+}
+.kv {
+  font-size: 22px; font-weight: 500;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+.kv.green  { color: var(--green); }
+.kv.blue   { color: var(--blue); }
+.kv.amber  { color: var(--amber); }
+.kv.red    { color: var(--red); }
+.ksub { font-size: 11px; color: var(--t2); margin-top: 5px; }
+.kfcfa {
+  font-size: 10px; color: var(--g1);
+  font-family: 'DM Mono', monospace;
+  margin-top: 4px; font-weight: 500;
+  opacity: .8;
+}
+
+/* ══════════════════════════════════════════════════════════
+   GRID LAYOUTS
+══════════════════════════════════════════════════════════ */
+.g2   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.g3l  { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 16px; }
+.gfull{ margin-bottom: 16px; }
+
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--b1);
+  border-radius: var(--r);
+  padding: 22px;
+  transition: border-color .2s;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(145deg, rgba(255,255,255,.015) 0%, transparent 50%);
+  pointer-events: none;
+}
+.card:hover { border-color: var(--b2); }
+.chdr {
+  display: flex; align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.ctit {
+  font-size: 10px; font-weight: 600;
+  color: var(--t1);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+}
+.csub { font-size: 11px; color: var(--t2); margin-top: 3px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.chip {
+  font-size: 10px; padding: 4px 12px;
+  border-radius: 100px; font-weight: 600;
+}
+.chip-gold {
+  background: var(--gg);
+  color: var(--g1);
+  border: 1px solid rgba(212,168,83,.2);
+}
+
+/* ══════════════════════════════════════════════════════════
+   FORM ELEMENTS
+══════════════════════════════════════════════════════════ */
+.field { margin-bottom: 12px; }
+.field label {
+  display: block;
+  font-size: 9px; font-weight: 600;
+  color: var(--t2);
+  text-transform: uppercase; letter-spacing: .15em;
+  margin-bottom: 5px;
+  font-family: 'DM Mono', monospace;
+}
+.iw {
+  display: flex; align-items: center;
+  background: var(--bg4);
+  border: 1px solid var(--b2);
+  border-radius: var(--rs);
+  transition: border .15s, box-shadow .15s;
+}
+.iw:focus-within {
+  border-color: rgba(212,168,83,.4);
+  box-shadow: 0 0 0 3px rgba(212,168,83,.06), 0 0 20px rgba(212,168,83,.05);
+}
+.iw input, .iw select {
+  flex: 1; background: none; border: none; outline: none;
+  padding: 11px 14px;
+  font-size: 14px; color: var(--t0);
+  font-family: 'DM Sans', sans-serif;
+  min-width: 0; min-height: 46px;
+}
+.iw input[type=number], .iw input[type=date] {
+  font-family: 'DM Mono', monospace;
+}
+.iw input::placeholder { color: var(--t3); }
+.iw select option { background: #120f1e; color: var(--t0); }
+.iw .unit {
+  padding: 11px 14px;
+  font-size: 12px; color: var(--g1);
+  background: rgba(212,168,83,.04);
+  border-left: 1px solid var(--b2);
+  font-family: 'DM Mono', monospace;
+  border-radius: 0 var(--rs) var(--rs) 0;
+  white-space: nowrap; font-weight: 600;
+}
+
+/* ══════════════════════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 12px 22px;
+  border-radius: var(--rs);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none;
+  transition: all .18s cubic-bezier(.22,1,.36,1);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 46px;
+  letter-spacing: .02em;
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--g1) 0%, var(--g0) 100%);
+  color: #07060d;
+  box-shadow: 0 4px 20px rgba(212,168,83,.2), 0 1px 0 rgba(255,255,255,.15) inset;
+}
+.btn-gold:hover {
+  box-shadow: 0 8px 28px rgba(212,168,83,.35), 0 1px 0 rgba(255,255,255,.2) inset;
+  transform: translateY(-1px);
+}
+.btn-gold:active { transform: scale(.98); }
+.btn-ghost {
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--b2);
+  color: var(--t1);
+}
+.btn-ghost:hover { color: var(--t0); border-color: var(--b3); background: rgba(255,255,255,.06); }
+.btn-danger {
+  background: var(--red2);
+  border: 1px solid rgba(255,69,96,.2);
+  color: var(--red);
+}
+.btn-danger:hover { background: rgba(255,69,96,.14); }
+.btn-full { width: 100%; }
+
+/* ══════════════════════════════════════════════════════════
+   JOURNAL TABLE
+══════════════════════════════════════════════════════════ */
+.jthead {
+  display: grid;
+  grid-template-columns: 68px 1fr 1fr 110px 32px;
+  gap: 8px;
+  padding: 0 6px 10px;
+  border-bottom: 1px solid var(--b1);
+  min-width: 400px;
+}
+.jthead span {
+  font-size: 9px; font-weight: 600;
+  color: var(--t2);
+  text-transform: uppercase; letter-spacing: .15em;
+  font-family: 'DM Mono', monospace;
+}
+.jtable-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.jrows { max-height: 300px; overflow-y: auto; min-width: 400px; }
+.jrows::-webkit-scrollbar { width: 3px; }
+.jrows::-webkit-scrollbar-thumb { background: var(--bg5); border-radius: 3px; }
+.jrow {
+  display: grid;
+  grid-template-columns: 68px 1fr 1fr 110px 32px;
+  gap: 8px; align-items: center;
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--b0);
+  transition: background .12s;
+}
+.jrow:hover { background: rgba(255,255,255,.015); }
+.jrow:last-child { border-bottom: none; }
+.jdate { font-size: 11px; font-weight: 500; color: var(--t1); font-family: 'DM Mono', monospace; }
+.jnet { font-size: 13px; font-weight: 600; color: var(--green); font-family: 'DM Mono', monospace; }
+.jnet-fcfa { font-size: 9px; color: var(--g1); font-family: 'DM Mono', monospace; margin-top: 2px; opacity: .8; }
+.jtag {
+  font-size: 8px; color: var(--g1);
+  background: var(--gg); padding: 2px 7px;
+  border-radius: 4px; display: inline-block;
+  margin-top: 2px; border: 1px solid rgba(212,168,83,.15);
+  font-weight: 600;
+}
+.delbtn {
+  background: none; border: none; cursor: pointer;
+  color: var(--t3); font-size: 16px;
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .14s;
+}
+.delbtn:hover { color: var(--red); background: var(--red2); }
+
+/* ══════════════════════════════════════════════════════════
+   DETAIL ROWS
+══════════════════════════════════════════════════════════ */
+.drow {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--b0);
+}
+.drow:last-child { border-bottom: none; }
+.dl { font-size: 12px; color: var(--t1); }
+.dv {
+  font-size: 12px; font-weight: 600;
+  font-family: 'DM Mono', monospace;
+  color: var(--t0); text-align: right;
+}
+.dv-wrap { display: flex; flex-direction: column; align-items: flex-end; }
+.dv-fcfa { font-size: 9px; color: var(--g1); font-family: 'DM Mono', monospace; margin-top: 2px; opacity: .8; }
+.dv.green { color: var(--green); }
+.dv.red   { color: var(--red); }
+.dv.blue  { color: var(--blue); }
+.dv.gold  { color: var(--g1); }
+.dv.amber { color: var(--amber); }
+.trow {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--b2); margin-top: 6px;
+}
+.trow .dl { font-size: 13px; font-weight: 600; color: var(--t0); }
+.trow .dv { font-size: 24px; font-weight: 500; color: var(--green); font-family: 'DM Mono', monospace; }
+
+/* ══════════════════════════════════════════════════════════
+   SEMESTER CARDS
+══════════════════════════════════════════════════════════ */
+.scgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px; margin-top: 10px;
+}
+.sc {
+  background: var(--bg3);
+  border: 1px solid var(--b1);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative; overflow: hidden;
+}
+.sc:hover { border-color: var(--b2); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.sc.complete { border-color: rgba(0,217,139,.18); }
+.sc::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--g1), transparent);
+  opacity: 0; transition: opacity .2s;
+}
+.sc:hover::before, .sc.complete::before { opacity: 1; }
+.sc-n { font-size: 9px; font-weight: 600; color: var(--g1); text-transform: uppercase; letter-spacing: .15em; margin-bottom: 8px; font-family: 'DM Mono', monospace; }
+.sc-v { font-size: 18px; font-weight: 500; color: var(--green); font-family: 'DM Mono', monospace; letter-spacing: -.03em; }
+.sc-fcfa { font-size: 10px; color: var(--g1); font-family: 'DM Mono', monospace; margin-top: 2px; font-weight: 500; opacity: .8; }
+.sc-d { font-size: 10px; color: var(--t2); margin-top: 4px; }
+.sc-badge {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 8px; padding: 3px 8px; border-radius: 4px;
+  font-weight: 700; letter-spacing: .05em;
+  background: rgba(0,217,139,.1); color: var(--green);
+  border: 1px solid rgba(0,217,139,.2);
+  text-transform: uppercase;
+}
+.pbar-w { background: var(--bg6); border-radius: 4px; height: 3px; overflow: hidden; margin-top: 10px; }
+.pbar {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--g1), var(--g0));
+  transition: width .5s cubic-bezier(.22,1,.36,1);
+}
+
+/* ══════════════════════════════════════════════════════════
+   CHARTS
+══════════════════════════════════════════════════════════ */
+.ptabs {
+  display: flex; gap: 3px;
+  background: var(--bg4);
+  border-radius: 10px; padding: 3px;
+}
+.ptab {
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 11px; font-weight: 600;
+  cursor: pointer; color: var(--t2);
+  transition: all .15s;
+  text-transform: uppercase; letter-spacing: .06em;
+  min-height: 36px; display: flex; align-items: center;
+  font-family: 'DM Mono', monospace;
+}
+.ptab.on { background: var(--bg2); color: var(--g1); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.leg-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
+.leg { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--t1); }
+.ldash { width: 16px; height: 2px; border-radius: 2px; flex-shrink: 0; }
+.cwrap { position: relative; height: 230px; }
+
+/* ══════════════════════════════════════════════════════════
+   FILTER TABS
+══════════════════════════════════════════════════════════ */
+.ftabs { display: flex; gap: 5px; flex-wrap: wrap; }
+.ftab {
+  padding: 5px 13px;
+  border-radius: 100px;
+  font-size: 11px; font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--b1);
+  background: transparent; color: var(--t2);
+  transition: all .15s;
+  min-height: 32px; display: flex; align-items: center;
+}
+.ftab.on { background: var(--gg); color: var(--g1); border-color: rgba(212,168,83,.25); }
+
+/* ══════════════════════════════════════════════════════════
+   FORMULA BOX
+══════════════════════════════════════════════════════════ */
+.fbox {
+  background: var(--bg4);
+  border: 1px solid var(--b2);
+  border-radius: var(--rs);
+  padding: 18px 22px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; color: var(--t1);
+  line-height: 2.4;
+}
+.hl  { color: var(--blue); }
+.hlg { color: var(--green); }
+.hlr { color: var(--red); }
+.hlp { color: #c084fc; }
+.hlc { color: var(--g1); }
+
+/* ══════════════════════════════════════════════════════════
+   PREVIEW CARD
+══════════════════════════════════════════════════════════ */
+.preview-card {
+  background: var(--bg4);
+  border: 1px solid var(--b2);
+  border-radius: var(--rs);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  position: relative; overflow: hidden;
+}
+.preview-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--g1), transparent);
+}
+
+/* ══════════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: calc(20px + var(--sab));
+  left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--bg4);
+  border: 1px solid var(--b2);
+  border-left: 3px solid var(--g1);
+  padding: 13px 22px;
+  border-radius: 12px;
+  font-size: 13px; color: var(--t0);
+  z-index: 1000;
+  opacity: 0;
+  transition: all .25s cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 8px 32px rgba(0,0,0,.6);
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ══════════════════════════════════════════════════════════
+   EMPTY STATE
+══════════════════════════════════════════════════════════ */
+.empty {
+  text-align: center; padding: 32px 20px;
+  color: var(--t2); font-size: 12px; line-height: 2;
+}
+.empty svg { width: 32px; height: 32px; margin: 0 auto 12px; display: block; opacity: .2; }
+
+/* ══════════════════════════════════════════════════════════
+   LOADING SCREEN
+══════════════════════════════════════════════════════════ */
+.loading-screen {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 999;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px;
+}
+.loading-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px; font-weight: 600;
+  letter-spacing: .1em;
+  background: linear-gradient(135deg, var(--g1), var(--g0));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.loading-bar-w {
+  width: 180px; height: 1px;
+  background: var(--b2); border-radius: 2px; overflow: hidden;
+}
+.loading-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--g1), var(--g0));
+  animation: loadBar .9s ease-in-out forwards;
+}
+@keyframes loadBar { from{width:0} to{width:100%} }
+.loading-sub {
+  font-size: 10px; color: var(--t2);
+  letter-spacing: .2em; text-transform: uppercase;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ══════════════════════════════════════════════════════════
+   BOTTOM NAV (mobile only)
+══════════════════════════════════════════════════════════ */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(62px + var(--sab));
+  padding-bottom: var(--sab);
+  background: rgba(13,11,23,.95);
+  border-top: 1px solid var(--b2);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  z-index: 200;
+  justify-content: space-around;
+  align-items: stretch;
+}
+.bni {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px; cursor: pointer;
+  color: var(--t3);
+  transition: color .15s;
+  padding: 8px 4px; position: relative;
+}
+.bni.on { color: var(--g1); }
+.bni.on::before {
+  content: '';
+  position: absolute; top: 0; left: 20%; right: 20%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--g1), transparent);
+  border-radius: 0 0 3px 3px;
+}
+.bni svg { width: 20px; height: 20px; }
+.bni-label { font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+/* ══════════════════════════════════════════════════════════
+   PWA INSTALL MODAL
+══════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.75);
+  z-index: 800;
+  display: flex; align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--bg3);
+  border: 1px solid var(--b2);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  padding: 10px 24px 32px;
+  width: 100%; max-width: 500px;
+  transform: translateY(50px);
+  transition: transform .35s cubic-bezier(.22,1,.36,1);
+  max-height: 92vh; overflow-y: auto;
+  position: relative;
+}
+.modal-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,168,83,.3), transparent);
+}
+.modal-overlay.show .modal-box { transform: translateY(0); }
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--b2);
+  border-radius: 2px;
+  margin: 0 auto 22px;
+}
+
+.modal-app-icon {
+  width: 64px; height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--g1), var(--g0));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px; font-weight: 700;
+  color: #07060d;
+  box-shadow: 0 0 0 1px rgba(212,168,83,.3), var(--shadow-gold);
+  margin-bottom: 16px;
+}
+.modal-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 600;
+  color: var(--t0); margin-bottom: 4px;
+}
+.modal-sub { font-size: 13px; color: var(--t1); margin-bottom: 24px; line-height: 1.6; }
+
+.install-direct-btn {
+  width: 100%; padding: 15px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--g1), var(--g0));
+  color: #07060d; border: none;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  margin-bottom: 12px;
+  transition: all .2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 24px rgba(212,168,83,.25);
+  letter-spacing: .02em;
+}
+.install-direct-btn:hover { box-shadow: 0 8px 32px rgba(212,168,83,.4); transform: translateY(-1px); }
+.install-direct-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.install-method {
+  background: var(--bg4);
+  border: 1px solid var(--b1);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 8px;
+  transition: border-color .15s;
+}
+.install-method.highlight {
+  border-color: rgba(212,168,83,.3);
+  background: rgba(212,168,83,.03);
+}
+.im-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.im-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.im-icon.chrome  { background: var(--blue2); border: 1px solid rgba(77,143,255,.2); }
+.im-icon.safari  { background: var(--green2); border: 1px solid rgba(0,217,139,.2); }
+.im-icon.firefox { background: var(--amber2); border: 1px solid rgba(245,185,66,.2); }
+.im-label { font-size: 13px; font-weight: 600; color: var(--t0); }
+.im-browser { font-size: 10px; color: var(--t2); margin-top: 2px; }
+.im-steps { list-style: none; }
+.im-steps li {
+  font-size: 12px; color: var(--t1);
+  padding: 4px 0;
+  display: flex; align-items: flex-start; gap: 10px;
+  line-height: 1.6;
+}
+.im-steps li::before {
+  content: attr(data-n);
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--gg); color: var(--g1);
+  font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+  font-family: 'DM Mono', monospace;
+}
+.modal-close {
+  width: 100%; padding: 13px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--b2);
+  color: var(--t1);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all .15s; margin-top: 4px;
+}
+.modal-close:hover { border-color: var(--b3); color: var(--t0); }
+
+/* PWA Banner mobile */
+.pwa-banner {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg3);
+  border-top: 1px solid rgba(212,168,83,.2);
+  padding: 16px 20px;
+  padding-bottom: calc(16px + var(--sab));
+  display: flex; align-items: center; gap: 14px;
+  z-index: 300;
+  transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.22,1,.36,1);
+  box-shadow: 0 -12px 40px rgba(0,0,0,.6);
+}
+.pwa-banner.show { transform: translateY(0); }
+.pwa-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  background: linear-gradient(145deg, var(--g1), var(--g0));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 700;
+  color: #07060d; flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(212,168,83,.3), 0 4px 16px rgba(212,168,83,.2);
+}
+.pwa-text { flex: 1; min-width: 0; }
+.pwa-title { font-size: 14px; font-weight: 700; color: var(--t0); }
+.pwa-sub { font-size: 11px; color: var(--t1); margin-top: 2px; }
+.pwa-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.pwa-install {
+  background: linear-gradient(135deg, var(--g1), var(--g0));
+  color: #07060d; border: none;
+  padding: 9px 18px; border-radius: 10px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  min-height: 40px;
+  box-shadow: 0 4px 16px rgba(212,168,83,.25);
+}
+.pwa-dismiss {
+  background: rgba(255,255,255,.06);
+  color: var(--t1); border: 1px solid var(--b2);
+  padding: 9px 14px; border-radius: 10px;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  min-height: 40px;
+}
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE MOBILE
+══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .bottom-nav { display: flex; }
+  .hdr-mid, .hdr-sep, .hdr-r { display: none; }
+  .header { padding: 0 16px; padding-top: var(--sat); }
+  .kgrid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .g2, .g3l { grid-template-columns: 1fr; }
+  .content { padding: 18px 16px; padding-bottom: calc(80px + var(--sab)); }
+  .ptit { font-size: 30px; }
+  .phdr { margin-bottom: 20px; }
+  .card, .kcard { padding: 16px; }
+  .toast { bottom: calc(74px + var(--sab)); }
+  .pwa-banner { bottom: calc(62px + var(--sab)); padding-bottom: 16px; }
+  .chdr { flex-wrap: wrap; gap: 8px; }
+  #bilan-content > div { grid-template-columns: 1fr !important; }
+  .install-btn { display: none !important; }
+}
+@media (max-width: 400px) {
+  .kv { font-size: 17px; }
+  .kfcfa { font-size: 9px; }
+}
+@media (min-width: 769px) {
+  .bottom-nav { display: none !important; }
+  .pwa-banner { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="grid-lines"></div>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loading">
+  <div class="loading-logo">MYM Revenue</div>
+  <div class="loading-bar-w"><div class="loading-bar"></div></div>
+  <div class="loading-sub">Initialisation...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- PWA Banner mobile -->
+<div class="pwa-banner" id="pwa-banner">
+  <div class="pwa-icon">M</div>
+  <div class="pwa-text">
+    <div class="pwa-title">Installer MYM Revenue Pro</div>
+    <div class="pwa-sub">Accès rapide sur ton écran d'accueil</div>
+  </div>
+  <div class="pwa-btns">
+    <button class="pwa-install" id="pwa-install-btn">Installer</button>
+    <button class="pwa-dismiss" id="pwa-dismiss-btn">✕</button>
+  </div>
+</div>
+
+<!-- INSTALL MODAL -->
+<div class="modal-overlay" id="install-modal" onclick="closeInstallModal(event)">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-app-icon">M</div>
+    <div class="modal-title">Installer l'application</div>
+    <div class="modal-sub">Ajoute MYM Revenue Pro sur ton appareil — accès instantané, sans navigateur.</div>
+
+    <button class="install-direct-btn" id="install-direct-btn" onclick="installPWA()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Installer maintenant
+    </button>
+
+    <div id="install-instructions">
+      <div class="install-method highlight" id="method-chrome">
+        <div class="im-head">
+          <div class="im-icon chrome">🌐</div>
+          <div><div class="im-label">Chrome / Edge / Android</div><div class="im-browser">Installation en 1 clic</div></div>
+        </div>
+        <ul class="im-steps">
+          <li data-n="1">Clique sur <strong style="color:var(--g1)">"Installer maintenant"</strong> ci-dessus</li>
+          <li data-n="2">Confirme dans la fenêtre qui s'affiche</li>
+          <li data-n="3">L'app apparaît sur ton écran d'accueil ✓</li>
+        </ul>
+      </div>
+      <div class="install-method" id="method-ios">
+        <div class="im-head">
+          <div class="im-icon safari">🧭</div>
+          <div><div class="im-label">iPhone / iPad — Safari</div><div class="im-browser">iOS 16.4+ requis</div></div>
+        </div>
+        <ul class="im-steps">
+          <li data-n="1">Ouvre cette page dans <strong style="color:var(--t0)">Safari</strong></li>
+          <li data-n="2">Appuie sur <strong style="color:var(--t0)">Partager ⎙</strong> en bas de l'écran</li>
+          <li data-n="3">Sélectionne <strong style="color:var(--g1)">"Sur l'écran d'accueil"</strong></li>
+          <li data-n="4">Confirme avec <strong style="color:var(--t0)">"Ajouter"</strong></li>
+        </ul>
+      </div>
+      <div class="install-method" id="method-firefox">
+        <div class="im-head">
+          <div class="im-icon firefox">🦊</div>
+          <div><div class="im-label">Firefox</div><div class="im-browser">Via le menu du navigateur</div></div>
+        </div>
+        <ul class="im-steps">
+          <li data-n="1">Clique sur le menu <strong style="color:var(--t0)">⋮</strong> en haut à droite</li>
+          <li data-n="2">Sélectionne <strong style="color:var(--g1)">"Installer"</strong></li>
+          <li data-n="3">Confirme l'installation</li>
+        </ul>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeInstallModal()">Fermer</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="shell" id="app" style="display:none;">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo"><div class="logo-mark">M</div></div>
+  <nav class="sb-nav">
+    <div class="sbi on" id="nb-dash" onclick="nav('dash')">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="tip">Dashboard</span>
+    </div>
+    <div class="sbi" id="nb-saisie" onclick="nav('saisie')">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span class="tip">Saisie</span>
+    </div>
+    <div class="sb-div"></div>
+    <div class="sbi" id="nb-graph" onclick="nav('graph')">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span class="tip">Graphiques</span>
+    </div>
+    <div class="sbi" id="nb-bilan" onclick="nav('bilan')">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span class="tip">Bilan</span>
+    </div>
+    <div class="sbi" id="nb-formule" onclick="nav('formule')">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      <span class="tip">Formule</span>
+    </div>
+  </nav>
+  <div class="sb-bot">
+    <div class="ava" id="ava-btn" onclick="editName()">C</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="hdr-brand">MYM Revenue</span>
+      <span class="hdr-slash">/</span>
+      <span class="hdr-pg" id="hdr-pg">Dashboard</span>
+    </div>
+    <div class="hdr-mid">
+      <div class="hkpi">
+        <span class="hkpi-l">Net total</span>
+        <span class="hkpi-v" style="color:var(--green);" id="hdr-net">0,00 €</span>
+      </div>
+      <div class="hdr-sep"></div>
+      <div class="hkpi">
+        <span class="hkpi-l">FCFA</span>
+        <span class="hkpi-v" style="color:var(--g1);font-size:15px;" id="hdr-fcfa">0 FCFA</span>
+      </div>
+      <div class="hdr-sep"></div>
+      <div class="hkpi">
+        <span class="hkpi-l">Semestre actif</span>
+        <span class="hkpi-v" style="color:var(--g1);font-size:14px;" id="hdr-sem">—</span>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <span class="hdr-date" id="hdr-date">—</span>
+      <div class="live"><div class="ldot"></div>En ligne</div>
+      <button class="install-btn" id="desktop-install-btn" onclick="openInstallModal()">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span id="install-btn-label">Installer</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page on" id="p-dash">
+      <div class="phdr">
+        <div class="pey">// Vue d'ensemble</div>
+        <div class="ptit">Tableau de bord</div>
+        <div class="psub">Revenus MYM · Calcul automatique · Persistance locale</div>
+      </div>
+      <div class="kgrid">
+        <div class="kcard kc-green">
+          <div class="kl">Revenu net total</div>
+          <div class="kv green" id="k-net">0,00 €</div>
+          <div class="kfcfa" id="k-net-fcfa">0 FCFA</div>
+          <div class="ksub">Après commissions + primes</div>
+        </div>
+        <div class="kcard kc-blue">
+          <div class="kl">Ventes brutes</div>
+          <div class="kv blue" id="k-brut">0,00 €</div>
+          <div class="kfcfa" id="k-brut-fcfa">0 FCFA</div>
+          <div class="ksub" id="k-entries">0 entrées</div>
+        </div>
+        <div class="kcard kc-amber">
+          <div class="kl">Primes totales</div>
+          <div class="kv amber" id="k-primes">0,00 €</div>
+          <div class="kfcfa" id="k-primes-fcfa">0 FCFA</div>
+          <div class="ksub">Ajoutées au net</div>
+        </div>
+        <div class="kcard kc-red" style="border-color:rgba(255,69,96,.12);">
+          <div class="kl">Commission MYM</div>
+          <div class="kv red" id="k-mym">0,00 €</div>
+          <div class="kfcfa" id="k-mym-fcfa">0 FCFA</div>
+          <div class="ksub">27% prélevés</div>
+        </div>
+      </div>
+      <div class="g3l">
+        <div class="card">
+          <div class="chdr">
+            <div><div class="ctit">Semestres</div><div class="csub">1 semestre = 2 semaines · Bilan auto à 14j</div></div>
+            <span class="chip chip-gold" id="sem-chip">0 sem.</span>
+          </div>
+          <div id="dash-sems">
+            <div class="empty"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>Aucun semestre. Crée-en un dans "Saisie".</div>
+          </div>
+          <button class="btn btn-gold btn-full" style="margin-top:16px;" onclick="nav('saisie')">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Saisir les revenus du jour
+          </button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="chdr"><div class="ctit">Calcul détaillé</div></div>
+            <div class="drow"><span class="dl">Ventes brutes</span><div class="dv-wrap"><span class="dv blue" id="qd-b">0,00 €</span><span class="dv-fcfa" id="qd-b-f">0 FCFA</span></div></div>
+            <div class="drow"><span class="dl">− Commission MYM (27%)</span><div class="dv-wrap"><span class="dv red" id="qd-m">−0,00 €</span><span class="dv-fcfa" id="qd-m-f">0 FCFA</span></div></div>
+            <div class="drow"><span class="dl">= Reste après MYM</span><div class="dv-wrap"><span class="dv gold" id="qd-r">0,00 €</span><span class="dv-fcfa" id="qd-r-f">0 FCFA</span></div></div>
+            <div class="drow"><span class="dl">− Ta part (8%)</span><div class="dv-wrap"><span class="dv red" id="qd-p">−0,00 €</span><span class="dv-fcfa" id="qd-p-f">0 FCFA</span></div></div>
+            <div class="drow"><span class="dl">+ Primes</span><div class="dv-wrap"><span class="dv green" id="qd-pr">+0,00 €</span><span class="dv-fcfa" id="qd-pr-f">0 FCFA</span></div></div>
+            <div class="trow"><span class="dl">Net total</span><div class="dv-wrap" style="align-items:flex-end"><span class="dv" style="color:var(--green);font-size:24px;" id="qd-n">0,00 €</span><span class="dv-fcfa" id="qd-n-f" style="font-size:11px;">0 FCFA</span></div></div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-ghost btn-full" onclick="nav('graph')">Graphiques →</button>
+            <button class="btn btn-danger" onclick="confirmReset()" title="Réinitialiser">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAISIE -->
+    <div class="page" id="p-saisie">
+      <div class="phdr">
+        <div class="pey">// Enregistrement</div>
+        <div class="ptit">Saisie journalière</div>
+        <div class="psub">Renseigne chaque jour — le bilan se calcule automatiquement</div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="chdr"><div><div class="ctit">Nouvelle entrée</div><div class="csub">Remplis et enregistre</div></div></div>
+          <div class="field"><label>Date</label><div class="iw"><input type="date" id="i-date"></div></div>
+          <div class="field">
+            <label>Semestre <span style="float:right;font-size:9px;color:var(--g1);cursor:pointer;font-weight:600;text-decoration:underline;letter-spacing:0;" onclick="addSemester()">+ Nouveau semestre</span></label>
+            <div class="iw"><select id="i-sem"></select></div>
+          </div>
+          <div class="field"><label>Ventes du jour</label>
+            <div class="iw"><input type="number" id="i-v" min="0" step="1" placeholder="0" inputmode="decimal"><span class="unit">€</span></div>
+          </div>
+          <div class="field"><label>Prime du jour <span style="color:var(--t2);font-weight:400;text-transform:none;letter-spacing:0;">(optionnel)</span></label>
+            <div class="iw"><input type="number" id="i-p" min="0" step="1" placeholder="0" inputmode="decimal"><span class="unit">€</span></div>
+          </div>
+          <div class="field"><label>Note <span style="color:var(--t2);font-weight:400;text-transform:none;letter-spacing:0;">(optionnel)</span></label>
+            <div class="iw"><input type="text" id="i-note" placeholder="Live, promo, contenu..."></div>
+          </div>
+          <div class="preview-card">
+            <div style="font-size:9px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.15em;margin-bottom:10px;font-family:'DM Mono',monospace;">Aperçu du calcul</div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--t1);">Net estimé</span><span style="color:var(--green);font-family:'DM Mono',monospace;font-weight:600;" id="prev-eur">0,00 €</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--t1);">En FCFA</span><span style="color:var(--g1);font-family:'DM Mono',monospace;font-weight:600;" id="prev-fcfa">0 FCFA</span></div>
+          </div>
+          <button class="btn btn-gold btn-full" onclick="addEntry()">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Enregistrer l'entrée
+          </button>
+        </div>
+        <div class="card">
+          <div class="chdr">
+            <div><div class="ctit">Journal</div><div class="csub" id="j-sub">0 entrées</div></div>
+            <div class="ftabs" id="ftabs"></div>
+          </div>
+          <div class="jtable-wrap">
+            <div class="jthead">
+              <span>Date</span><span>Ventes</span><span>Prime</span><span>Net (€ / FCFA)</span><span></span>
+            </div>
+            <div class="jrows" id="jrows">
+              <div class="empty"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Aucune entrée.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRAPHIQUES -->
+    <div class="page" id="p-graph">
+      <div class="phdr">
+        <div class="pey">// Analyse</div>
+        <div class="ptit">Évolution graphique</div>
+        <div class="psub">Courbe du revenu net — choisissez la période</div>
+      </div>
+      <div class="card gfull">
+        <div class="chdr">
+          <div><div class="ctit">Revenu net — Courbe d'évolution</div></div>
+          <div class="ptabs">
+            <div class="ptab on" onclick="setPeriod('semaine',this)">1 Sem.</div>
+            <div class="ptab" onclick="setPeriod('trimestre',this)">Trim.</div>
+            <div class="ptab" onclick="setPeriod('annee',this)">Année</div>
+            <div class="ptab" onclick="setPeriod('tout',this)">Tout</div>
+          </div>
+        </div>
+        <div class="leg-row">
+          <span class="leg"><span class="ldash" style="background:var(--green);"></span>Revenu net</span>
+          <span class="leg"><span class="ldash" style="background:var(--g1);"></span>Primes</span>
+          <span class="leg"><span class="ldash" style="background:var(--red);opacity:.5;"></span>Commission MYM</span>
+        </div>
+        <div class="cwrap"><canvas id="lineChart"></canvas></div>
+        <div id="line-empty" class="empty" style="display:none;"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Saisis des revenus pour voir l'évolution.</div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="chdr"><div class="ctit">Répartition globale</div></div>
+          <div class="leg-row">
+            <span class="leg"><span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;"></span>Net perçu</span>
+            <span class="leg"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;"></span>MYM 27%</span>
+            <span class="leg"><span style="width:8px;height:8px;border-radius:50%;background:var(--g1);display:inline-block;"></span>Primes</span>
+          </div>
+          <div style="position:relative;height:190px;"><canvas id="donut"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="chdr"><div class="ctit">Stats de la période</div></div>
+          <div id="pstats"><div class="empty" style="padding:16px;">Pas de données.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BILAN -->
+    <div class="page" id="p-bilan">
+      <div class="phdr">
+        <div class="pey">// Bilan</div>
+        <div class="ptit">Bilan par semestre</div>
+        <div class="psub">Calcul complet — Net en € et FCFA</div>
+      </div>
+      <div id="bilan-content">
+        <div class="empty"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Aucun semestre créé.</div>
+      </div>
+    </div>
+
+    <!-- FORMULE -->
+    <div class="page" id="p-formule">
+      <div class="phdr">
+        <div class="pey">// Référence</div>
+        <div class="ptit">Formule MYM</div>
+        <div class="psub">Comprendre le calcul de ton revenu net</div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="chdr"><div class="ctit">Formule de calcul</div></div>
+          <div class="fbox">
+            <div>Ventes brutes = <span class="hl">100%</span></div>
+            <div>Commission MYM = ventes × <span class="hlr">27%</span></div>
+            <div>Reste = ventes − commission</div>
+            <div>Ta part = reste × <span class="hlp">8%</span></div>
+            <div>Net = ta part + <span class="hlg">primes</span></div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--b1);">
+              <span class="hlc">Net</span> = (ventes × <span class="hlr">0.73</span>) × <span class="hlp">0.08</span> + primes
+            </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--b1);">
+              <span class="hlc">FCFA</span> = Net € × <span class="hlg">655.957</span>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:15px 17px;background:var(--bg4);border-radius:var(--rs);border:1px solid var(--b2);font-size:12px;color:var(--t1);line-height:2;">
+            <strong style="color:var(--g1);">1 semestre = 2 semaines = 14 jours</strong><br>
+            <strong style="color:var(--t0);">1 trimestre = 2 semestres = 28 jours</strong><br>
+            MYM prélève 27% sur tes ventes brutes.<br>
+            Tu gardes 8% du reste. Les primes s'ajoutent sans déduction.<br>
+            <strong style="color:var(--g1);">Taux FCFA : 1 € = 655,957 FCFA (taux fixe XOF)</strong>
+          </div>
+        </div>
+        <div class="card">
+          <div class="chdr"><div class="ctit">Exemple — 1 000 € + 50 € prime</div></div>
+          <div class="drow"><span class="dl">Ventes brutes</span><div class="dv-wrap"><span class="dv blue">1 000,00 €</span><span class="dv-fcfa">655 957 FCFA</span></div></div>
+          <div class="drow"><span class="dl">− MYM 27%</span><div class="dv-wrap"><span class="dv red">−270,00 €</span><span class="dv-fcfa">177 108 FCFA</span></div></div>
+          <div class="drow"><span class="dl">= Reste</span><div class="dv-wrap"><span class="dv gold">730,00 €</span><span class="dv-fcfa">478 849 FCFA</span></div></div>
+          <div class="drow"><span class="dl">× 8% (ta part)</span><div class="dv-wrap"><span class="dv">58,40 €</span><span class="dv-fcfa">38 308 FCFA</span></div></div>
+          <div class="drow"><span class="dl">+ Prime</span><div class="dv-wrap"><span class="dv green">+50,00 €</span><span class="dv-fcfa">32 798 FCFA</span></div></div>
+          <div class="trow"><span class="dl">Net final</span><div class="dv-wrap" style="align-items:flex-end"><span class="dv" style="color:var(--green);">108,40 €</span><span class="dv-fcfa" style="font-size:11px;color:var(--g1);font-weight:600;">71 106 FCFA</span></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav" id="bottom-nav">
+  <div class="bni on" id="bnb-dash" onclick="nav('dash')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span class="bni-label">Board</span>
+  </div>
+  <div class="bni" id="bnb-saisie" onclick="nav('saisie')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+    <span class="bni-label">Saisie</span>
+  </div>
+  <div class="bni" id="bnb-graph" onclick="nav('graph')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span class="bni-label">Graphes</span>
+  </div>
+  <div class="bni" id="bnb-bilan" onclick="nav('bilan')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    <span class="bni-label">Bilan</span>
+  </div>
+  <div class="bni" id="bnb-formule" onclick="nav('formule')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+    <span class="bni-label">Formule</span>
+  </div>
+</nav>
+
+<script>
+// ══════════════════════════════════════════════
+// MANIFEST PWA (inline blob)
+// ══════════════════════════════════════════════
+(function(){
+  const m = {
+    name:"MYM Revenue Pro", short_name:"MYM Pro",
+    description:"Suivi de revenus MYM",
+    start_url:"./", display:"standalone",
+    background_color:"#07060d", theme_color:"#d4a853",
+    icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%23d4a853'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-family='serif' font-size='120' font-weight='700' fill='%2307060d'%3EM%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml",purpose:"any maskable"}]
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/json'}));
+  const link = document.createElement('link');
+  link.rel='manifest'; link.href=url;
+  document.head.appendChild(link);
+})();
+
+// ══════════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════════
+const FCFA_RATE  = 655.957;
+const STORAGE_KEY = 'mym_pro_v3';
+const PAGES = {dash:'Dashboard',saisie:'Saisie journalière',graph:'Graphiques',bilan:'Bilan semestres',formule:'Formule MYM'};
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let DB = {semesters:[], entries:[], semCount:0, userName:'C'};
+let lineChart = null, donutChart = null;
+let activePeriod = 'semaine', activeFilter = 'all';
+
+// ══════════════════════════════════════════════
+// PERSISTENCE
+// ══════════════════════════════════════════════
+function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ const d=JSON.parse(raw); if(d&&d.entries) DB=d; }
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+const fmtEur  = n => (+n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+'\u00a0€';
+const fmtFcfa = n => Math.round((+n||0)*FCFA_RATE).toLocaleString('fr-FR')+' FCFA';
+const fmtD    = s => { if(!s)return'—'; return new Date(s+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}); };
+const fmtDLong= s => { if(!s)return'—'; return new Date(s+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}); };
+
+function calc(v,p){
+  v=+v||0; p=+p||0;
+  const mym=v*.27, rest=v-mym, part=rest*.08, net=part+p;
+  return {v,p,mym,rest,part,net};
+}
+function calcSem(sid){
+  return DB.entries.filter(e=>e.semId===sid).reduce((a,e)=>{
+    const c=calc(e.ventes,e.prime);
+    a.v+=c.v;a.p+=c.p;a.mym+=c.mym;a.rest+=c.rest;a.part+=c.part;a.net+=c.net;a.days++;
+    return a;
+  },{v:0,p:0,mym:0,rest:0,part:0,net:0,days:0});
+}
+function calcTotal(){
+  return DB.entries.reduce((a,e)=>{
+    const c=calc(e.ventes,e.prime);
+    a.v+=c.v;a.p+=c.p;a.mym+=c.mym;a.rest+=c.rest;a.part+=c.part;a.net+=c.net;
+    return a;
+  },{v:0,p:0,mym:0,rest:0,part:0,net:0});
+}
+
+function toast(msg, ok=true){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.style.borderLeftColor=ok?'var(--g1)':'var(--red)';
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════════════
+// SEMESTER
+// ══════════════════════════════════════════════
+function addSemester(){
+  DB.semCount++;
+  DB.semesters.push({id:'s'+DB.semCount, num:DB.semCount, label:'Semestre '+DB.semCount});
+  save(); rebuildSelect(); renderAll();
+  toast('Semestre '+DB.semCount+' créé ✓');
+}
+function rebuildSelect(){
+  const sel=document.getElementById('i-sem');
+  sel.innerHTML = DB.semesters.length
+    ? DB.semesters.map(s=>`<option value="${s.id}">${s.label}</option>`).join('')
+    : '<option value="">— Crée d\'abord un semestre —</option>';
+}
+
+// ══════════════════════════════════════════════
+// ENTRY
+// ══════════════════════════════════════════════
+function addEntry(){
+  const date=document.getElementById('i-date').value;
+  const semId=document.getElementById('i-sem').value;
+  const ventes=parseFloat(document.getElementById('i-v').value)||0;
+  const prime=parseFloat(document.getElementById('i-p').value)||0;
+  const note=document.getElementById('i-note').value.trim();
+  if(!date||!semId){toast('Sélectionne une date et un semestre.',false);return;}
+  if(ventes<=0&&prime<=0){toast('Saisis au moins un montant.',false);return;}
+  DB.entries.push({id:'e'+Date.now(),semId,date,ventes,prime,note});
+  DB.entries.sort((a,b)=>a.date.localeCompare(b.date));
+  save();
+  document.getElementById('i-v').value='';
+  document.getElementById('i-p').value='';
+  document.getElementById('i-note').value='';
+  updatePreview(); renderAll();
+  toast('Entrée enregistrée ✓ — '+fmtEur(calc(ventes,prime).net));
+}
+function removeEntry(id){
+  if(!confirm('Supprimer cette entrée ?')) return;
+  DB.entries=DB.entries.filter(e=>e.id!==id);
+  save(); renderAll();
+  toast('Entrée supprimée');
+}
+function updatePreview(){
+  const v=parseFloat(document.getElementById('i-v').value)||0;
+  const p=parseFloat(document.getElementById('i-p').value)||0;
+  const c=calc(v,p);
+  document.getElementById('prev-eur').textContent=fmtEur(c.net);
+  document.getElementById('prev-fcfa').textContent=fmtFcfa(c.net);
+}
+
+// ══════════════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════════════
+function renderAll(){
+  const tot=calcTotal();
+  document.getElementById('k-net').textContent=fmtEur(tot.net);
+  document.getElementById('k-net-fcfa').textContent=fmtFcfa(tot.net);
+  document.getElementById('k-brut').textContent=fmtEur(tot.v);
+  document.getElementById('k-brut-fcfa').textContent=fmtFcfa(tot.v);
+  document.getElementById('k-entries').textContent=DB.entries.length+' entrée'+(DB.entries.length!==1?'s':'');
+  document.getElementById('k-primes').textContent=fmtEur(tot.p);
+  document.getElementById('k-primes-fcfa').textContent=fmtFcfa(tot.p);
+  document.getElementById('k-mym').textContent=fmtEur(tot.mym);
+  document.getElementById('k-mym-fcfa').textContent=fmtFcfa(tot.mym);
+  document.getElementById('sem-chip').textContent=DB.semesters.length+' sem.';
+  document.getElementById('hdr-net').textContent=fmtEur(tot.net);
+  document.getElementById('hdr-fcfa').textContent=fmtFcfa(tot.net);
+  document.getElementById('hdr-sem').textContent=DB.semesters.length?DB.semesters[DB.semesters.length-1].label:'—';
+  document.getElementById('qd-b').textContent=fmtEur(tot.v);      document.getElementById('qd-b-f').textContent=fmtFcfa(tot.v);
+  document.getElementById('qd-m').textContent='−'+fmtEur(tot.mym);document.getElementById('qd-m-f').textContent=fmtFcfa(tot.mym);
+  document.getElementById('qd-r').textContent=fmtEur(tot.v-tot.mym);document.getElementById('qd-r-f').textContent=fmtFcfa(tot.v-tot.mym);
+  document.getElementById('qd-p').textContent='−'+fmtEur(tot.part);document.getElementById('qd-p-f').textContent=fmtFcfa(tot.part);
+  document.getElementById('qd-pr').textContent='+'+fmtEur(tot.p); document.getElementById('qd-pr-f').textContent=fmtFcfa(tot.p);
+  document.getElementById('qd-n').textContent=fmtEur(tot.net);    document.getElementById('qd-n-f').textContent=fmtFcfa(tot.net);
+  renderDashSems(); renderJournal(); renderBilan(); renderCharts(); renderPeriodStats();
+}
+
+function renderDashSems(){
+  const el=document.getElementById('dash-sems');
+  if(!DB.semesters.length){ el.innerHTML='<div class="empty"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>Aucun semestre.</div>'; return; }
+  el.innerHTML='<div class="scgrid">'+DB.semesters.map(s=>{
+    const c=calcSem(s.id),pct=Math.min(100,Math.round(c.days/14*100)),ok=c.days>=14;
+    return `<div class="sc ${ok?'complete':''}" onclick="nav('bilan')">
+      <div class="sc-n">${s.label}</div>
+      <div class="sc-v">${fmtEur(c.net)}</div>
+      <div class="sc-fcfa">${fmtFcfa(c.net)}</div>
+      <div class="sc-d">${c.days}/14 jours</div>
+      <div class="pbar-w"><div class="pbar" style="width:${pct}%"></div></div>
+      ${ok?'<div class="sc-badge">Complet</div>':''}
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function setFilter(id){ activeFilter=id; renderJournal(); }
+function renderJournal(){
+  const ftEl=document.getElementById('ftabs');
+  ftEl.innerHTML=[{id:'all',label:'Tous'},...DB.semesters.map(s=>({id:s.id,label:'S'+s.num}))]
+    .map(x=>`<div class="ftab ${activeFilter===x.id?'on':''}" onclick="setFilter('${x.id}')">${x.label}</div>`).join('');
+  const el=document.getElementById('jrows');
+  const rows=activeFilter==='all'?DB.entries:DB.entries.filter(e=>e.semId===activeFilter);
+  document.getElementById('j-sub').textContent=DB.entries.length+' entrée'+(DB.entries.length!==1?'s':'')+(activeFilter!=='all'?' (filtré)':'');
+  if(!rows.length){ el.innerHTML='<div class="empty"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Aucune entrée.</div>'; return; }
+  el.innerHTML=[...rows].reverse().map(e=>{
+    const c=calc(e.ventes,e.prime);
+    return `<div class="jrow">
+      <span class="jdate">${fmtD(e.date)}</span>
+      <span style="font-size:12px;color:var(--blue);font-family:'DM Mono',monospace;font-weight:500;">${fmtEur(e.ventes)}</span>
+      <span style="font-size:12px;color:var(--amber);font-family:'DM Mono',monospace;font-weight:500;">${fmtEur(e.prime)}</span>
+      <div>
+        <div class="jnet">${fmtEur(c.net)}</div>
+        <div class="jnet-fcfa">${fmtFcfa(c.net)}</div>
+        ${e.prime>0?'<div class="jtag">+prime</div>':''}
+        ${e.note?`<div style="font-size:9px;color:var(--t2);margin-top:2px;">${e.note}</div>`:''}
+      </div>
+      <button class="delbtn" onclick="removeEntry('${e.id}')">×</button>
+    </div>`;
+  }).join('');
+}
+
+function renderBilan(){
+  const el=document.getElementById('bilan-content');
+  if(!DB.semesters.length){ el.innerHTML='<div class="empty"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Aucun semestre.</div>'; return; }
+  el.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">'+
+  DB.semesters.map(s=>{
+    const c=calcSem(s.id),pct=Math.min(100,Math.round(c.days/14*100)),ok=c.days>=14;
+    return `<div class="card" style="border-color:${ok?'rgba(0,217,139,.2)':'var(--b1)'};">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div>
+          <div style="font-size:10px;font-weight:600;color:var(--g1);text-transform:uppercase;letter-spacing:.15em;font-family:'DM Mono',monospace;">${s.label}</div>
+          <div style="font-size:11px;color:var(--t2);margin-top:2px;">${c.days}/14 jours enregistrés</div>
+        </div>
+        ${ok?'<span style="font-size:8px;padding:3px 10px;border-radius:4px;background:rgba(0,217,139,.1);color:var(--green);border:1px solid rgba(0,217,139,.2);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-family:\'DM Mono\',monospace;">Complet</span>':'<span style="font-size:10px;color:var(--t2);">En cours</span>'}
+      </div>
+      <div class="pbar-w" style="margin-bottom:16px;height:3px;"><div class="pbar" style="width:${pct}%"></div></div>
+      <div class="drow" style="padding:7px 0;"><span class="dl" style="font-size:11px;">Ventes brutes</span><div class="dv-wrap"><span class="dv blue" style="font-size:11px;">${fmtEur(c.v)}</span><span class="dv-fcfa">${fmtFcfa(c.v)}</span></div></div>
+      <div class="drow" style="padding:7px 0;"><span class="dl" style="font-size:11px;">− Commission (27%)</span><div class="dv-wrap"><span class="dv red" style="font-size:11px;">−${fmtEur(c.mym)}</span><span class="dv-fcfa">${fmtFcfa(c.mym)}</span></div></div>
+      <div class="drow" style="padding:7px 0;"><span class="dl" style="font-size:11px;">Ta part (8%)</span><div class="dv-wrap"><span class="dv" style="font-size:11px;color:var(--g1);">${fmtEur(c.part)}</span><span class="dv-fcfa">${fmtFcfa(c.part)}</span></div></div>
+      <div class="drow" style="padding:7px 0;"><span class="dl" style="font-size:11px;">+ Primes</span><div class="dv-wrap"><span class="dv amber" style="font-size:11px;">+${fmtEur(c.p)}</span><span class="dv-fcfa">${fmtFcfa(c.p)}</span></div></div>
+      <div class="trow" style="padding:12px 0 0;">
+        <span style="font-size:12px;font-weight:600;color:var(--t0);">Net ${s.label}</span>
+        <div class="dv-wrap" style="align-items:flex-end;">
+          <span style="font-size:22px;font-weight:500;font-family:'DM Mono',monospace;color:var(--green);letter-spacing:-.03em;">${fmtEur(c.net)}</span>
+          <span style="font-size:11px;color:var(--g1);font-family:'DM Mono',monospace;font-weight:500;margin-top:2px;opacity:.8;">${fmtFcfa(c.net)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function setPeriod(p,el){ activePeriod=p; document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('on')); el.classList.add('on'); renderCharts(); renderPeriodStats(); }
+function getFilteredByPeriod(){
+  const sorted=[...DB.entries].sort((a,b)=>a.date.localeCompare(b.date));
+  if(!sorted.length) return [];
+  if(activePeriod==='tout') return sorted;
+  const now=new Date(), cutoff=new Date(now);
+  if(activePeriod==='semaine') cutoff.setDate(cutoff.getDate()-6);
+  else if(activePeriod==='trimestre') cutoff.setDate(cutoff.getDate()-27);
+  else if(activePeriod==='annee') cutoff.setFullYear(cutoff.getFullYear()-1);
+  return sorted.filter(e=>new Date(e.date+'T00:00:00')>=cutoff);
+}
+function renderCharts(){
+  const data=getFilteredByPeriod(), tot=calcTotal();
+  const lc=document.getElementById('lineChart'), le=document.getElementById('line-empty');
+  if(!data.length){ le.style.display='block';lc.style.display='none';if(lineChart){lineChart.destroy();lineChart=null;} updateDonut(0,0,0);return; }
+  le.style.display='none';lc.style.display='block';
+  const labels=data.map(e=>fmtD(e.date));
+  const netD=data.map(e=>+calc(e.ventes,e.prime).net.toFixed(2));
+  const primD=data.map(e=>+e.prime||0);
+  const mymD=data.map(e=>+calc(e.ventes,e.prime).mym.toFixed(2));
+  const cfg={type:'line',data:{labels,datasets:[
+    {label:'Revenu net',data:netD,borderColor:'#00d98b',backgroundColor:'rgba(0,217,139,.06)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#00d98b',pointBorderColor:'#07060d',pointBorderWidth:2,fill:true,tension:.4},
+    {label:'Primes',data:primD,borderColor:'#d4a853',backgroundColor:'rgba(212,168,83,.04)',borderWidth:1.5,pointRadius:3,pointBackgroundColor:'#d4a853',pointBorderColor:'#07060d',pointBorderWidth:2,fill:false,tension:.4},
+    {label:'Commission',data:mymD,borderColor:'rgba(255,69,96,.35)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:2,fill:false,tension:.4,borderDash:[4,4]}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#120f1e',titleColor:'#a097c4',bodyColor:'#f0eefa',borderColor:'rgba(212,168,83,.15)',borderWidth:1,padding:12,boxPadding:5,
+      callbacks:{label:ctx=>{ const n=ctx.dataset.label+': '+parseFloat(ctx.raw).toLocaleString('fr-FR',{minimumFractionDigits:2})+'€'; return ctx.datasetIndex===0?' '+n+' ('+Math.round(ctx.raw*FCFA_RATE).toLocaleString('fr-FR')+' FCFA)':' '+n; }}}},
+    scales:{
+      x:{ticks:{color:'#5a5278',font:{size:10,family:'DM Mono'},maxRotation:0},grid:{color:'rgba(255,255,255,.025)'},border:{display:false}},
+      y:{ticks:{color:'#5a5278',font:{size:10,family:'DM Mono'},callback:v=>v.toLocaleString('fr-FR')+'€'},grid:{color:'rgba(255,255,255,.03)'},border:{display:false}}
+    }}};
+  if(lineChart){lineChart.data=cfg.data;lineChart.options=cfg.options;lineChart.update();}
+  else lineChart=new Chart(lc,cfg);
+  updateDonut(tot.net-tot.p,tot.mym,tot.p);
+}
+function updateDonut(net,mym,primes){
+  const data=[Math.max(net,0),mym,primes];
+  if(donutChart){donutChart.data.datasets[0].data=data;donutChart.update();return;}
+  const ctx=document.getElementById('donut');if(!ctx)return;
+  donutChart=new Chart(ctx,{type:'doughnut',data:{labels:['Net perçu','MYM 27%','Primes'],datasets:[{data,backgroundColor:['#00d98b','#ff4560','#d4a853'],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#120f1e',titleColor:'#a097c4',bodyColor:'#f0eefa',borderColor:'rgba(255,255,255,.08)',borderWidth:1,
+      callbacks:{label:ctx=>' '+ctx.dataset.label+': '+parseFloat(ctx.raw).toLocaleString('fr-FR',{minimumFractionDigits:2})+'€'}}}}});
+}
+function renderPeriodStats(){
+  const el=document.getElementById('pstats'), data=getFilteredByPeriod();
+  if(!data.length){el.innerHTML='<div class="empty" style="padding:16px;">Pas de données.</div>';return;}
+  const tot=data.reduce((a,e)=>{const c=calc(e.ventes,e.prime);a.net+=c.net;a.v+=c.v;a.p+=c.p;return a;},{net:0,v:0,p:0});
+  const best=data.reduce((a,b)=>calc(b.ventes,b.prime).net>calc(a.ventes,a.prime).net?b:a);
+  const pL={'semaine':'7 jours','trimestre':'28 jours','annee':'12 mois','tout':'Tout'};
+  el.innerHTML=`
+    <div class="drow"><span class="dl">Période</span><span class="dv gold">${pL[activePeriod]}</span></div>
+    <div class="drow"><span class="dl">Entrées</span><span class="dv blue">${data.length}</span></div>
+    <div class="drow"><span class="dl">Net période</span><div class="dv-wrap"><span class="dv green">${fmtEur(tot.net)}</span><span class="dv-fcfa">${fmtFcfa(tot.net)}</span></div></div>
+    <div class="drow"><span class="dl">Moy. / jour</span><div class="dv-wrap"><span class="dv">${fmtEur(tot.net/data.length)}</span><span class="dv-fcfa">${fmtFcfa(tot.net/data.length)}</span></div></div>
+    <div class="drow"><span class="dl">Meilleur jour</span><span class="dv green">${fmtDLong(best.date)}</span></div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════
+function nav(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.sbi').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.bni').forEach(x=>x.classList.remove('on'));
+  document.getElementById('p-'+p).classList.add('on');
+  const sb=document.getElementById('nb-'+p); if(sb)sb.classList.add('on');
+  const bb=document.getElementById('bnb-'+p); if(bb)bb.classList.add('on');
+  document.getElementById('hdr-pg').textContent=PAGES[p]||p;
+  document.querySelector('.content').scrollTo(0,0);
+  renderAll();
+}
+
+function editName(){
+  const n=prompt('Ton prénom ou pseudo :',DB.userName||'Créateur');
+  if(n&&n.trim()){DB.userName=n.trim();save();document.getElementById('ava-btn').textContent=DB.userName[0].toUpperCase();toast('Profil mis à jour ✓');}
+}
+
+function confirmReset(){
+  if(confirm('⚠️ Supprimer TOUTES les données ?')){
+    DB={semesters:[],entries:[],semCount:0,userName:DB.userName};
+    save();rebuildSelect();renderAll();toast('Données réinitialisées');
+  }
+}
+
+// ══════════════════════════════════════════════
+// PWA INSTALL — auto après 5s
+// ══════════════════════════════════════════════
+let deferredPrompt = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode:standalone)').matches || window.navigator.standalone;
+
+function detectBrowser(){
+  const ua=navigator.userAgent;
+  if(/edg/i.test(ua)) return 'edge';
+  if(/chrome/i.test(ua)&&!/chromium/i.test(ua)) return 'chrome';
+  if(/firefox/i.test(ua)) return 'firefox';
+  if(/safari/i.test(ua)) return 'safari';
+  return 'other';
+}
+
+// ─── Déclenche l'invite automatiquement après 5 secondes ───
+function scheduleAutoInstall(){
+  if(isStandalone) return; // déjà installée
+  if(localStorage.getItem('pwa_dismissed')) return; // déjà refusée
+
+  setTimeout(() => {
+    const isMobile = window.innerWidth <= 768;
+    if(isMobile){
+      // Mobile : affiche bannière
+      const banner = document.getElementById('pwa-banner');
+      if(banner) banner.classList.add('show');
+    } else {
+      // Desktop : ouvre directement la modale
+      openInstallModal();
+    }
+  }, 5000);
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Légère animation sur le bouton
+  const btn = document.getElementById('desktop-install-btn');
+  if(btn) btn.style.animation = 'installPulse 1.5s ease-in-out 4';
+});
+
+function updateModalForBrowser(){
+  const directBtn = document.getElementById('install-direct-btn');
+  const mChrome   = document.getElementById('method-chrome');
+  const mIOS      = document.getElementById('method-ios');
+  const mFirefox  = document.getElementById('method-firefox');
+  [mChrome,mIOS,mFirefox].forEach(m=>m.classList.remove('highlight'));
+  if(isStandalone){
+    directBtn.disabled=true;
+    directBtn.innerHTML='✓ Application déjà installée';
+    directBtn.style.background='rgba(0,217,139,.15)';
+    directBtn.style.color='var(--green)';
+  } else if(isIOS){
+    directBtn.style.display='none';
+    mIOS.classList.add('highlight');
+  } else if(deferredPrompt){
+    directBtn.disabled=false;
+    directBtn.innerHTML=`<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Installer maintenant`;
+    detectBrowser()==='firefox' ? mFirefox.classList.add('highlight') : mChrome.classList.add('highlight');
+  } else {
+    detectBrowser()==='firefox' ? mFirefox.classList.add('highlight') : mChrome.classList.add('highlight');
+  }
+}
+
+function openInstallModal(){
+  updateModalForBrowser();
+  document.getElementById('install-modal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeInstallModal(e){
+  if(e&&e.target!==document.getElementById('install-modal')) return;
+  document.getElementById('install-modal').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function installPWA(){
+  if(!deferredPrompt){
+    if(isIOS) toast('Sur iOS : Partager ⎙ → "Sur l\'écran d\'accueil"',true);
+    else toast('Menu ⋮ du navigateur → "Installer"',true);
+    return;
+  }
+  closeInstallModal();
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(r=>{
+    if(r.outcome==='accepted'){
+      toast('Application installée ✓');
+      markInstalled();
+      localStorage.setItem('pwa_dismissed','1');
+    }
+    deferredPrompt=null;
+  });
+}
+
+function markInstalled(){
+  const btn=document.getElementById('desktop-install-btn');
+  const lbl=document.getElementById('install-btn-label');
+  if(btn&&lbl){
+    btn.classList.add('installed');
+    lbl.textContent='✓ Installée';
+    setTimeout(()=>{lbl.textContent='Installer';btn.classList.remove('installed');},5000);
+  }
+  const banner=document.getElementById('pwa-banner');
+  if(banner) banner.classList.remove('show');
+}
+
+window.addEventListener('appinstalled',()=>{ toast('MYM Revenue Pro installée ✓'); deferredPrompt=null; markInstalled(); localStorage.setItem('pwa_dismissed','1'); });
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  load();
+  const now=new Date();
+  document.getElementById('hdr-date').textContent=now.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('i-date').value=now.toISOString().split('T')[0];
+  if(DB.userName) document.getElementById('ava-btn').textContent=DB.userName[0].toUpperCase();
+  rebuildSelect();
+  renderAll();
+
+  // Listeners live preview
+  document.getElementById('i-v').addEventListener('input',updatePreview);
+  document.getElementById('i-p').addEventListener('input',updatePreview);
+
+  // Listeners bannière PWA
+  const installBtn=document.getElementById('pwa-install-btn');
+  const dismissBtn=document.getElementById('pwa-dismiss-btn');
+  if(installBtn) installBtn.addEventListener('click',installPWA);
+  if(dismissBtn) dismissBtn.addEventListener('click',()=>{
+    document.getElementById('pwa-banner').classList.remove('show');
+    localStorage.setItem('pwa_dismissed','1');
+  });
+
+  // Si déjà installée en standalone
+  if(isStandalone){
+    const lbl=document.getElementById('install-btn-label');
+    const btn=document.getElementById('desktop-install-btn');
+    if(lbl) lbl.textContent='✓ Installée';
+    if(btn) btn.classList.add('installed');
+  }
+
+  // Affichage app + auto install après 5s
+  setTimeout(()=>{
+    document.getElementById('loading').style.opacity='0';
+    document.getElementById('loading').style.transition='opacity .4s';
+    document.getElementById('app').style.display='flex';
+    setTimeout(()=>{ document.getElementById('loading').style.display='none'; }, 400);
+    // Lance le timer d'installation automatique
+    scheduleAutoInstall();
+  }, 900);
+});
+</script>
+</body>
+</html>
